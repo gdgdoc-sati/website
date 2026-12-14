@@ -91,9 +91,9 @@ const Leaderboard = () => {
         <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2">
           Leaderboard URL Not Configured Yet
         </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md leading-relaxed">
+        {/* <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md leading-relaxed">
           The leaderboard embed URL for this Study Jam event has not been added yet. Configure it from the event&apos;s Edit modal.
-        </p>
+        </p> */}
       </div>
     );
   }

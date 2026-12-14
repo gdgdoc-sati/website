@@ -419,7 +419,7 @@ const MemberEditModal = ({ member, onClose, onSave, isNew = false, currentDomain
   );
 };
 
-// --- Profile Card (Exact Original with Admin Controls) ---
+// --- Profile Card (List view on mobile, Original Grid Card on sm/desktop) ---
 const ProfileCard = ({
   member,
   domain,
@@ -438,16 +438,19 @@ const ProfileCard = ({
       layoutId={`card-${member.name}`}
       whileHover={{ y: -8 }}
       onClick={onClick}
-      className="group relative bg-white dark:bg-slate-900 rounded-2xl overflow-hidden cursor-pointer border border-slate-100 dark:border-slate-800 hover:shadow-xl transition-all duration-300 flex flex-col justify-between"
+      className="group relative bg-white dark:bg-slate-900 rounded-2xl overflow-hidden cursor-pointer border border-slate-100 dark:border-slate-800 hover:shadow-xl transition-all duration-300 flex flex-row sm:flex-col items-center sm:items-stretch justify-between"
     >
-      {/* Top colored accent bar */}
-      <div className="h-1 w-full" style={{ backgroundColor: color }} />
+      {/* Accent bar (Left bar in mobile list view, Top bar on desktop card) */}
+      <div
+        className="w-1 self-stretch sm:self-auto sm:h-1 sm:w-full shrink-0"
+        style={{ backgroundColor: color }}
+      />
 
       {/* Admin Action Bar (Only visible to admin) */}
       {isAdmin && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute top-2 right-2 z-20 flex items-center gap-1 bg-slate-900/90 dark:bg-slate-800/95 backdrop-blur-md px-2 py-1 rounded-xl shadow-lg border border-slate-700"
+          className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 flex items-center gap-1 bg-slate-900/90 dark:bg-slate-800/95 backdrop-blur-md px-2 py-1 rounded-xl shadow-lg border border-slate-700"
         >
           {canMoveLeft && (
             <button
@@ -484,50 +487,58 @@ const ProfileCard = ({
         </div>
       )}
 
-      <div className="p-6 md:p-8 flex flex-col items-center text-center">
-        <div className="mb-6 relative group-hover:scale-105 transition-transform duration-300">
+      <div className="p-3.5 sm:p-6 md:p-8 flex flex-row sm:flex-col items-center text-left sm:text-center gap-3.5 sm:gap-0 flex-1 min-w-0">
+        <div className="mb-0 sm:mb-6 relative group-hover:scale-105 transition-transform duration-300 shrink-0">
           <ProfileAvatar
             member={member}
             domain={domain || member?.domain}
             team={member?.team}
             color={color}
-            size="card"
+            size="custom"
+            className="w-16 h-16 sm:w-28 sm:h-28"
           />
         </div>
 
-        <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1 group-hover:text-google-blue transition-colors">
-          {member.name}
-        </h3>
-        <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1 uppercase tracking-wider text-[10px]">
-          {member.role}
-        </p>
-        {member.class && (
-          <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 mb-4 flex items-center gap-1">
-            <FaGraduationCap size={10} /> {member.class}
+        <div className="min-w-0 flex-1 sm:flex-none flex flex-col items-start sm:items-center w-full">
+          <h3 className="text-base sm:text-xl font-bold text-slate-900 dark:text-white mb-0.5 sm:mb-1 group-hover:text-google-blue transition-colors truncate max-w-full sm:whitespace-normal">
+            {member.name}
+          </h3>
+          <p className="font-medium text-slate-500 dark:text-slate-400 mb-0.5 sm:mb-1 uppercase tracking-wider text-[10px] truncate max-w-full sm:whitespace-normal">
+            {member.role}
           </p>
-        )}
-        {!member.class && <div className="mb-4" />}
-
-        <div className="flex flex-wrap justify-center gap-2 mb-4">
-          {member.tags?.slice(0, 2).map((tag, idx) => (
-            <span
-              key={idx}
-              className="px-2 py-1 rounded-md bg-slate-50 dark:bg-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-slate-700"
-            >
-              {tag}
-            </span>
-          ))}
-          {member.tags?.length > 2 && (
-            <span className="px-2 py-1 rounded-md bg-slate-50 dark:bg-slate-800 text-[10px] font-mono text-slate-400 border border-slate-100 dark:border-slate-700">
-              +{member.tags.length - 2}
-            </span>
+          {member.class && (
+            <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 mb-1.5 sm:mb-4 flex items-center gap-1 truncate max-w-full">
+              <FaGraduationCap size={10} className="shrink-0" />
+              <span className="truncate">{member.class}</span>
+            </p>
           )}
+          {!member.class && <div className="hidden sm:block mb-4" />}
+
+          <div className="flex flex-wrap justify-start sm:justify-center gap-1.5 sm:gap-2 mb-0 sm:mb-4">
+            {member.tags?.slice(0, 2).map((tag, idx) => (
+              <span
+                key={idx}
+                className="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md bg-slate-50 dark:bg-slate-800 text-[9px] sm:text-[10px] font-mono text-slate-600 dark:text-slate-400 border border-slate-100 dark:border-slate-700"
+              >
+                {tag}
+              </span>
+            ))}
+            {member.tags?.length > 2 && (
+              <span className="px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-md bg-slate-50 dark:bg-slate-800 text-[9px] sm:text-[10px] font-mono text-slate-400 border border-slate-100 dark:border-slate-700">
+                +{member.tags.length - 2}
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="w-full pt-4 pb-4 border-t border-slate-50 dark:border-slate-800 flex justify-center">
+      <div
+        className={`pr-3.5 sm:pr-0 sm:w-full sm:pt-4 sm:pb-4 sm:border-t sm:border-slate-50 dark:sm:border-slate-800 flex justify-center items-center shrink-0 ${
+          isAdmin ? 'mt-6 sm:mt-0' : ''
+        }`}
+      >
         <span className="text-xs font-semibold text-google-blue flex items-center gap-1">
-          View Profile <FaExternalLinkAlt size={10} />
+          <span className="hidden sm:inline">View Profile</span> <FaExternalLinkAlt size={10} />
         </span>
       </div>
     </motion.div>
@@ -945,7 +956,7 @@ const Team = () => {
               <p className="text-xs font-semibold">Loading team members...</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 w-full">
               {leadsList.map((member, i) => (
               <ProfileCard
                 key={i}
@@ -1041,7 +1052,7 @@ const Team = () => {
                   )}
                 </div>
                 {teamsData[activeTeam]?.members?.length > 0 ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6">
                     {teamsData[activeTeam]?.members?.map((member, i) => (
                       <ProfileCard
                         key={member._id || i}
