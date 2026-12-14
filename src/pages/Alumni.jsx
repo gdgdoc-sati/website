@@ -660,7 +660,7 @@ const Alumni = () => {
   const initialBatch = searchParams.get('batch') || 'All';
   const initialOrg = searchParams.get('org') || 'All';
   const initialQuery = searchParams.get('q') || '';
-  const initialView = searchParams.get('view') || (typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'grid');
+  const initialView = typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'grid';
 
   const [alumniList, setAlumniList] = useState(() => {
     try {
@@ -771,11 +771,6 @@ const Alumni = () => {
   const setView = (v) => {
     setViewState(v);
     scrollAnchorToControls();
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('view', v);
-      return next;
-    }, { replace: true });
   };
 
   // Admin Modal state

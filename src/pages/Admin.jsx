@@ -86,17 +86,9 @@ const Admin = () => {
     });
   };
 
-  const viewFromUrl = searchParams.get('view');
-  const [view, setViewState] = useState(() => (viewFromUrl === 'list' || viewFromUrl === 'grid' ? viewFromUrl : typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'grid'));
-
-  const setView = (v) => {
-    setViewState(v);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('view', v);
-      return next;
-    }, { replace: true });
-  };
+  const [view, setView] = useState(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'grid'
+  );
   const [stats, setStats] = useState(null);
   const [requests, setRequests] = useState([]);
   const [queries, setQueries] = useState([]);

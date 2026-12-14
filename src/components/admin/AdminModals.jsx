@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaTimes, FaTrash, FaSave, FaExclamationTriangle } from 'react-icons/fa';
-import { EVENT_TYPES, LocationSelect, FormattedDateTimeInput, StatusSelect } from '../../utils/formHelpers';
+import { EVENT_TYPES, LocationSelect, FormattedDateTimeInput, StatusSelect, isStudyJamEvent } from '../../utils/formHelpers';
 import TagInput from '../common/TagInput';
 import { PRESET_ERAS, PRESET_ORGS } from '../../data/skillsData';
 
@@ -131,6 +131,19 @@ export const ItemEditorModal = ({ isOpen, onClose, onSave, item, type, title }) 
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Link / Original URL
+                  </label>
+                  <input
+                    type="url"
+                    placeholder="https://gdg.community.dev/..."
+                    value={formData.originalUrl || ''}
+                    onChange={(e) => handleChange('originalUrl', e.target.value)}
+                    className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Banner Image URL
                   </label>
                   <input
@@ -141,6 +154,26 @@ export const ItemEditorModal = ({ isOpen, onClose, onSave, item, type, title }) 
                     className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
                   />
                 </div>
+
+                {isStudyJamEvent({
+                  type: formData.type,
+                  title: formData.title,
+                  slug: formData.slug,
+                  leaderboardEmbedUrl: formData.leaderboardEmbedUrl || formData.leaderboard?.embedUrl,
+                }) && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Leaderboard Embed URL
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="https://your-leaderboard-app.vercel.app/..."
+                      value={formData.leaderboardEmbedUrl ?? formData.leaderboard?.embedUrl ?? ''}
+                      onChange={(e) => handleChange('leaderboardEmbedUrl', e.target.value)}
+                      className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
+                    />
+                  </div>
+                )}
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">

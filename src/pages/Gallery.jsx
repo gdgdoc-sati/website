@@ -527,7 +527,7 @@ const Gallery = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialYear = searchParams.get('year') || 'All';
   const initialQuery = searchParams.get('q') || '';
-  const initialView = searchParams.get('view') || (typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'grid');
+  const initialView = typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'grid';
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedYear, setSelectedYearState] = useState(initialYear);
@@ -567,11 +567,6 @@ const Gallery = () => {
 
   const setView = (v) => {
     setViewState(v);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('view', v);
-      return next;
-    }, { replace: true });
   };
 
   const availableYears = useMemo(() => {

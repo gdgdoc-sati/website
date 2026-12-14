@@ -247,7 +247,7 @@ const Projects = () => {
   // Search & View Mode
   const [searchParams, setSearchParams] = useSearchParams();
   const initialQuery = searchParams.get('q') || '';
-  const initialView = searchParams.get('view') || (typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'grid');
+  const initialView = typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'grid';
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [view, setViewState] = useState(initialView);
@@ -274,11 +274,6 @@ const Projects = () => {
 
   const setView = (v) => {
     setViewState(v);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('view', v);
-      return next;
-    }, { replace: true });
   };
 
   const filteredProjects = useMemo(() => {

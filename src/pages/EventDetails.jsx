@@ -29,6 +29,7 @@ import {
   LocationSelect,
   StatusSelect,
   isWinnersEligibleEventType,
+  isStudyJamEvent,
 } from '../utils/formHelpers';
 import { StructuredDescription, autoFormatEventDescription } from '../components/common/StructuredDescription';
 import { EventDetailsSkeleton } from '../components/common/Skeleton';
@@ -65,6 +66,7 @@ const EventDetails = () => {
         description: initialEvent.description || '',
         imageUrl: initialEvent.imageUrl || '',
         originalUrl: initialEvent.originalUrl || '',
+        leaderboardEmbedUrl: initialEvent.leaderboardEmbedUrl || initialEvent.leaderboard?.embedUrl || '',
         timeline: initialEvent.timeline ? JSON.parse(JSON.stringify(initialEvent.timeline)) : [],
         winners: initialEvent.winners ? JSON.parse(JSON.stringify(initialEvent.winners)) : [],
       }
@@ -88,6 +90,7 @@ const EventDetails = () => {
           description: local.description || '',
           imageUrl: local.imageUrl || '',
           originalUrl: local.originalUrl || '',
+          leaderboardEmbedUrl: local.leaderboardEmbedUrl || local.leaderboard?.embedUrl || '',
           timeline: local.timeline ? JSON.parse(JSON.stringify(local.timeline)) : [],
           winners: local.winners ? JSON.parse(JSON.stringify(local.winners)) : [],
         });
@@ -113,6 +116,7 @@ const EventDetails = () => {
             description: apiEvt.description || '',
             imageUrl: apiEvt.imageUrl || '',
             originalUrl: apiEvt.originalUrl || '',
+            leaderboardEmbedUrl: apiEvt.leaderboardEmbedUrl || apiEvt.leaderboard?.embedUrl || '',
             timeline: apiEvt.timeline ? JSON.parse(JSON.stringify(apiEvt.timeline)) : [],
             winners: apiEvt.winners ? JSON.parse(JSON.stringify(apiEvt.winners)) : [],
           });
@@ -147,9 +151,11 @@ const EventDetails = () => {
 
   const handleSave = async (e) => {
     e.preventDefault();
+    const cleanedEmbedUrl = (formData.leaderboardEmbedUrl || '').trim();
     const updated = {
       ...event,
       ...formData,
+      leaderboardEmbedUrl: cleanedEmbedUrl,
       timeline: formData.timeline || [],
       winners: formData.winners || [],
     };
@@ -527,7 +533,7 @@ const EventDetails = () => {
                     )}
 
                     {/* Leaderboard Button for Study Jams / Cloud Study Learn */}
-                    {(event.slug === 'google-cloud-study-learn-2026' || event.type?.toLowerCase().includes('study') || event.type?.toLowerCase().includes('jam') || event.title?.toLowerCase().includes('cloud study') || event.leaderboard) && (
+                    {isStudyJamEvent(event) && (
                       <>
                         {!event.originalUrl && <hr className="border-slate-200 dark:border-slate-700" />}
                         <Link
@@ -646,6 +652,32 @@ const EventDetails = () => {
                   className="w-full px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-google-blue"
                 />
               </div>
+
+              {/* Leaderboard Embed URL (shown for Study Jam / Cloud Study Learn events) */}
+              {isStudyJamEvent({
+                type: formData.type,
+                title: formData.title,
+                slug: event?.slug,
+                leaderboardEmbedUrl: formData.leaderboardEmbedUrl,
+              }) && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
+                    <FaTrophy className="text-google-yellow text-xs" />
+                    <span>Leaderboard Embed URL</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.leaderboardEmbedUrl || ''}
+                    onChange={(e) => setFormData({ ...formData, leaderboardEmbedUrl: e.target.value })}
+                    placeholder="https://your-leaderboard-app.vercel.app/..."
+                    className="w-full px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-white outline-none focus:border-google-blue"
+                  />
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Paste your external leaderboard URL to embed it directly on{' '}
+                    <span className="font-mono text-google-blue">/events/{event?.slug || event?.id || id}/leaderboard</span>.
+                  </p>
+                </div>
+              )}
 
               <div>
                 <div className="flex items-center justify-between mb-1">

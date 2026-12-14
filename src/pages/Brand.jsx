@@ -446,7 +446,7 @@ export default function Brand() {
   const [searchParams, setSearchParams] = useSearchParams();
   const urlSection = searchParams.get('section') || searchParams.get('tab') || 'all';
   const initialQuery = searchParams.get('q') || '';
-  const initialView = searchParams.get('view') || (typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'grid');
+  const initialView = typeof window !== 'undefined' && window.innerWidth < 768 ? 'list' : 'grid';
 
   const BRAND_SECTIONS = [
     { value: 'all', label: 'All Sections' },
@@ -490,16 +490,9 @@ export default function Brand() {
     }, 40);
   }, [setSearchParams]);
 
-  // Sync view state changes to URL query params
   const handleViewChange = useCallback((v) => {
     setViewState(v);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      if (v === 'grid') next.delete('view');
-      else next.set('view', v);
-      return next;
-    }, { replace: true });
-  }, [setSearchParams]);
+  }, []);
 
   // Debounced search query sync to URL params
   useEffect(() => {

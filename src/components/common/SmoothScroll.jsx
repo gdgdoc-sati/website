@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
@@ -6,25 +6,39 @@ import 'lenis/dist/lenis.css';
 /**
  * SmoothScroll component powered by Lenis.
  * Applies buttery 60fps smooth momentum scrolling across the entire site,
- * except for the Events page in Grid view (/events?view=grid or /events default)
- * where the interactive horizontal parallax timeline requires native viewport scroll.
+ * except for the Events page in Grid view (/events default) and Embedded Leaderboard pages
+ * where native viewport scroll or iframe interaction is required.
  */
 const SmoothScroll = () => {
   const location = useLocation();
   const lenisRef = useRef(null);
   const rafIdRef = useRef(null);
   const prevPathRef = useRef(location.pathname);
+  const [eventsView, setEventsView] = useState(
+    () => (typeof document !== 'undefined' ? document.body.dataset.eventsView || 'grid' : 'grid')
+  );
 
   useEffect(() => {
-    const searchParams = new URLSearchParams(location.search);
-    const viewParam = searchParams.get('view');
+    const handleEventsViewChange = (e) => {
+      if (e?.detail) {
+        setEventsView(e.detail);
+      }
+    };
+    window.addEventListener('gdg:events-view-change', handleEventsViewChange);
+    return () => window.removeEventListener('gdg:events-view-change', handleEventsViewChange);
+  }, []);
 
-    // Events page defaults to 'grid' view if not explicitly set to 'list'
+  useEffect(() => {
+    // Events page defaults to 'grid' view unless switched to 'list'
     const isEventsPage = location.pathname === '/events';
-    const isEventsGridView = isEventsPage && viewParam !== 'list';
+    const currentEventsView = document.body.dataset.eventsView || eventsView || 'grid';
+    const isEventsGridView = isEventsPage && currentEventsView !== 'list';
+    const isLeaderboardPage =
+      location.pathname === '/leaderboard' ||
+      /^\/events\/[^/]+\/leaderboard\/?$/i.test(location.pathname);
 
-    // 1. If on Events page in Grid View, disable Lenis completely
-    if (isEventsGridView) {
+    // 1. If on Events page in Grid View or full-screen Embedded Leaderboard page, disable Lenis completely
+    if (isEventsGridView || isLeaderboardPage) {
       if (lenisRef.current) {
         lenisRef.current.destroy();
         lenisRef.current = null;
@@ -117,7 +131,7 @@ const SmoothScroll = () => {
         lenisRef.current.scrollTo(elem, { offset: -90, duration: 1.0 });
       }
     }
-  }, [location.pathname, location.search, location.hash]);
+  }, [location.pathname, location.search, location.hash, eventsView]);
 
   // Cleanup on unmount
   useEffect(() => {

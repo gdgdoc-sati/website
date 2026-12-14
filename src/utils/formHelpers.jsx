@@ -5,6 +5,7 @@ export const EVENT_TYPES = [
   'Hackathon',
   'Workshop',
   'Study Jam',
+  'Cloud Study Learn',
   'Conference',
   'Kick-off',
   'Info Session',
@@ -20,7 +21,60 @@ export const EVENT_TYPES = [
 export const isWinnersEligibleEventType = (type = '') => {
   if (!type) return false;
   const norm = String(type).toLowerCase().trim();
-  return norm.includes('hackathon') || norm.includes('workshop') || norm.includes('study jam') || norm.includes('studyjam');
+  return (
+    norm.includes('hackathon') ||
+    norm.includes('workshop') ||
+    norm.includes('study jam') ||
+    norm.includes('studyjam') ||
+    norm.includes('study learn')
+  );
+};
+
+/**
+ * Checks if an event (or event type string) is a Study Jam / Cloud Study Learn event
+ * eligible for the Leaderboard page & embed URL option.
+ */
+export const isStudyJamEvent = (eventOrType = '') => {
+  if (!eventOrType) return false;
+  if (typeof eventOrType === 'string') {
+    const norm = eventOrType.toLowerCase().trim();
+    return norm.includes('study') || norm.includes('jam');
+  }
+  const typeNorm = String(eventOrType.type || '').toLowerCase();
+  const titleNorm = String(eventOrType.title || '').toLowerCase();
+  const slugNorm = String(eventOrType.slug || eventOrType.id || '').toLowerCase();
+  return (
+    typeNorm.includes('study') ||
+    typeNorm.includes('jam') ||
+    titleNorm.includes('cloud study') ||
+    titleNorm.includes('study jam') ||
+    titleNorm.includes('study learn') ||
+    slugNorm.includes('study-jam') ||
+    slugNorm.includes('study-learn') ||
+    Boolean(eventOrType.leaderboardEmbedUrl) ||
+    Boolean(eventOrType.leaderboard?.embedUrl)
+  );
+};
+
+/**
+ * Normalizes a pasted URL or <iframe src="..."> snippet into a valid URL string.
+ */
+export const normalizeEmbedUrl = (rawUrl = '') => {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+  const iframeSrcMatch = trimmed.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+  const extracted = iframeSrcMatch && iframeSrcMatch[1] ? iframeSrcMatch[1].trim() : trimmed;
+  if (/^https?:\/\//i.test(extracted)) return extracted;
+  return `https://${extracted}`;
+};
+
+/**
+ * Extracts the configured external Leaderboard Embed URL for a Study Jam event.
+ */
+export const getLeaderboardEmbedUrl = (event) => {
+  if (!event) return '';
+  const raw = event.leaderboardEmbedUrl || event.leaderboard?.embedUrl || '';
+  return raw ? normalizeEmbedUrl(raw) : '';
 };
 
 export const COMMON_LOCATIONS = [

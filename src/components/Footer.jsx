@@ -20,8 +20,10 @@ const Footer = () => {
             title: "Community",
             links: [
                 { name: "Alumni", path: "/alumni" },
-                { name: "Gallery", path: "/gallery" }, 
-                { name: "Meetings", path: "/events#meetings" },
+                { name: "Gallery", path: "/gallery" },
+                {
+                    name: "Community Page",href: "https://gdg.community.dev/gdg-on-campus-samrat-ashok-technological-institute-vidisha-india/"
+                },
             ]
         },
         {
@@ -90,12 +92,23 @@ const Footer = () => {
                             <ul className="space-y-3">
                                 {section.links.map((link) => (
                                     <li key={link.name}>
-                                        <Link
-                                            to={link.path}
-                                            className="text-slate-600 dark:text-slate-400 hover:text-google-blue dark:hover:text-google-blue text-sm transition-colors"
-                                        >
-                                            {link.name}
-                                        </Link>
+                                        {link.href ? (
+                                            <a
+                                                href={link.href}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-slate-600 dark:text-slate-400 hover:text-google-blue dark:hover:text-google-blue text-sm transition-colors"
+                                            >
+                                                {link.name}
+                                            </a>
+                                        ) : (
+                                            <Link
+                                                to={link.path}
+                                                className="text-slate-600 dark:text-slate-400 hover:text-google-blue dark:hover:text-google-blue text-sm transition-colors"
+                                            >
+                                                {link.name}
+                                            </Link>
+                                        )}
                                     </li>
                                 ))}
                             </ul>

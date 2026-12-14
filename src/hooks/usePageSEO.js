@@ -69,8 +69,8 @@ export const ROUTE_METADATA = {
     description: 'Official Google Developer Groups on Campus SATI Vidisha brand assets, vectors, guidelines, logos, color palettes, badges, merchandise, and community avatar studio.',
   },
   '/leaderboard': {
-    title: 'Cloud Study Jams 2026 - Leaderboard',
-    description: 'Official student rankings and syllabus badge tracking for Google Cloud Study Jams 2026 at GDG on Campus SATI Vidisha.',
+    title: 'Study Jam Leaderboard',
+    description: 'Official participant leaderboard and progress tracking for Study Jams at GDG on Campus SATI Vidisha.',
   },
   '/admin': {
     title: 'Admin Console',

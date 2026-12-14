@@ -24,7 +24,7 @@ import { useDebounce } from '../hooks/useDebounce';
 import { usePageSEO } from '../hooks/usePageSEO';
 import { api } from '../services/api';
 import { useRealtimeSubscription } from '../context/RealtimeContext';
-import { EVENT_TYPES, FormattedDateTimeInput, LocationSelect, StatusSelect } from '../utils/formHelpers';
+import { EVENT_TYPES, FormattedDateTimeInput, LocationSelect, StatusSelect, isStudyJamEvent } from '../utils/formHelpers';
 import { autoFormatEventDescription } from '../components/common/StructuredDescription';
 import { CardSkeleton, ListItemSkeleton } from '../components/common/Skeleton';
 import { notifyIndexNow } from '../services/indexingService';
@@ -625,6 +625,7 @@ const EventModal = ({ event, onClose, onSave, isNew = false }) => {
     description: event?.description || '',
     imageUrl: event?.imageUrl || '',
     originalUrl: event?.originalUrl || '',
+    leaderboardEmbedUrl: event?.leaderboardEmbedUrl || event?.leaderboard?.embedUrl || '',
     winners: event?.winners || [],
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -736,6 +737,30 @@ const EventModal = ({ event, onClose, onSave, isNew = false }) => {
             />
           </div>
 
+          {isStudyJamEvent({
+            type: formData.type,
+            title: formData.title,
+            slug: event?.slug,
+            leaderboardEmbedUrl: formData.leaderboardEmbedUrl,
+          }) && (
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
+                <FaTrophy className="text-google-yellow text-xs" />
+                <span>Leaderboard Embed URL</span>
+              </label>
+              <input
+                type="text"
+                value={formData.leaderboardEmbedUrl || ''}
+                onChange={(e) => setFormData({ ...formData, leaderboardEmbedUrl: e.target.value })}
+                placeholder="https://your-leaderboard-app.vercel.app/..."
+                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white outline-none focus:border-google-blue"
+              />
+              <p className="text-[11px] text-slate-400 mt-1">
+                External leaderboard page URL to embed inside this Study Jam&apos;s leaderboard route.
+              </p>
+            </div>
+          )}
+
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -798,7 +823,7 @@ const Events = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialYear = searchParams.get('year') || 'All';
   const initialQuery = searchParams.get('q') || '';
-  const initialView = searchParams.get('view') || 'grid';
+  const initialView = 'grid';
 
   const [events, setEvents] = useState(() => {
     if (isFullEventsListLoaded() && eventsData.length > 1) {
@@ -894,13 +919,16 @@ const Events = () => {
     setCurrentPage(1);
   };
 
+  useEffect(() => {
+    document.body.dataset.eventsView = view;
+    window.dispatchEvent(new CustomEvent('gdg:events-view-change', { detail: view }));
+    return () => {
+      delete document.body.dataset.eventsView;
+    };
+  }, [view]);
+
   const setView = (v) => {
     setViewState(v);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.set('view', v);
-      return next;
-    }, { replace: true });
   };
 
   const { scrollYProgress } = useScroll();
@@ -958,6 +986,7 @@ const Events = () => {
         description: saved.description || '',
         imageUrl: saved.imageUrl || '',
         originalUrl: saved.originalUrl || '',
+        leaderboardEmbedUrl: (saved.leaderboardEmbedUrl || '').trim(),
         timeline: saved.timeline || [],
         winners: saved.winners || [],
         year: saved.year || yearFromDate,
@@ -1048,6 +1077,7 @@ const Events = () => {
                       description: '',
                       imageUrl: 'https://res.cloudinary.com/startup-grind/image/upload/c_scale,w_2560/c_crop,h_640,w_2560,y_0.0_mul_h_sub_0.0_mul_640/c_crop,h_640,w_2560/c_fill,dpr_2.0,f_auto,g_center,q_auto:good/v1/gcs/platform-data-goog/event_banners/GDG_Bevy_DefaultEventBanner_9M7vWqs.png',
                       originalUrl: '',
+                      leaderboardEmbedUrl: '',
                     },
                     index: -1,
                     isNew: true,
