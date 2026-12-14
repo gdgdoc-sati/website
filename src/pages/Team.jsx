@@ -25,6 +25,7 @@ import { useAuth } from '../context/AuthContext';
 import usePageSEO from '../hooks/usePageSEO';
 import ProfileAvatar from '../components/team/ProfileAvatar';
 import { api } from '../services/api';
+import TagInput from '../components/common/TagInput';
 
 // --- Helper to group database team members into leads & teams ---
 const groupMembersByDomain = (membersList) => {
@@ -227,7 +228,14 @@ const MemberEditModal = ({ member, onClose, onSave, isNew = false, currentDomain
     linkedin: member?.socials?.linkedin || '',
     github: member?.socials?.github || '',
     instagram: member?.socials?.instagram || '',
-    tags: member?.tags ? member.tags.join(', ') : '',
+  });
+
+  const [tags, setTags] = useState(() => {
+    if (Array.isArray(member?.tags)) return member.tags;
+    if (typeof member?.tags === 'string') {
+      return member.tags.split(',').map((t) => t.trim()).filter(Boolean);
+    }
+    return [];
   });
 
   const handleSubmit = (e) => {
@@ -244,7 +252,7 @@ const MemberEditModal = ({ member, onClose, onSave, isNew = false, currentDomain
         github: formData.github || null,
         instagram: formData.instagram || null,
       },
-      tags: formData.tags ? formData.tags.split(',').map((t) => t.trim()).filter(Boolean) : [],
+      tags,
     };
     onSave(updated, formData.domain);
     onClose();
@@ -350,18 +358,12 @@ const MemberEditModal = ({ member, onClose, onSave, isNew = false, currentDomain
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Tags / Skills (comma separated)
-            </label>
-            <input
-              type="text"
-              value={formData.tags}
-              onChange={(e) => setFormData({ ...formData, tags: e.target.value })}
-              placeholder="React, Leadership, Cloud"
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white outline-none focus:border-google-blue"
-            />
-          </div>
+          <TagInput
+            label="Tags / Skills"
+            tags={tags}
+            onChange={setTags}
+            placeholder="Type to search tags/skills (e.g. React, Cloud, Python)..."
+          />
 
           <div className="grid grid-cols-3 gap-2">
             <div>

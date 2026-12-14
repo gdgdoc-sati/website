@@ -25,6 +25,43 @@ import { useAuth } from '../context/AuthContext';
 import ViewToggle from '../components/common/ViewToggle';
 import usePageSEO from '../hooks/usePageSEO';
 import { api } from '../services/api';
+import TagInput from '../components/common/TagInput';
+import { PRESET_ERAS, PRESET_ORGS } from '../data/skillsData';
+
+// Helper to sort alumni with latest/recent first (newest batch year descending, then order/recency)
+const sortAlumniLatestFirst = (list) => {
+  if (!Array.isArray(list)) return [];
+  return [...list].sort((a, b) => {
+    // 1. Primary: Batch Year descending (e.g. 2026 > 2025 > 2024)
+    const batchA = (a.batch || '').toString().trim();
+    const batchB = (b.batch || '').toString().trim();
+    if (batchA !== batchB) {
+      const numA = parseInt(batchA.replace(/\D/g, ''), 10);
+      const numB = parseInt(batchB.replace(/\D/g, ''), 10);
+      if (!isNaN(numA) && !isNaN(numB) && numA !== numB) {
+        return numB - numA;
+      }
+      const cmp = batchB.localeCompare(batchA, undefined, { numeric: true });
+      if (cmp !== 0) return cmp;
+    }
+
+    // 2. Secondary: Explicit order (order 0 is at top)
+    const orderA = typeof a.order === 'number' ? a.order : 999999;
+    const orderB = typeof b.order === 'number' ? b.order : 999999;
+    if (orderA !== orderB) {
+      return orderA - orderB;
+    }
+
+    // 3. Tertiary: Most recently created/updated first
+    if (a.createdAt && b.createdAt) {
+      const dateDiff = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      if (dateDiff !== 0) return dateDiff;
+    }
+
+    // 4. Fallback: id / _id descending
+    return String(b._id || b.id || '').localeCompare(String(a._id || a.id || ''));
+  });
+};
 
 // --- Alumni List Item (for List View) ---
 const AlumniListItem = ({
@@ -354,20 +391,33 @@ const LegacyProfileCard = ({
 
 // --- Edit/Add Alumni Modal ---
 const AlumniModal = ({ alumni, onClose, onSave, isNew = false }) => {
+  const initialEra = alumni?.era || 'The Visionaries';
+  const initialOrg = alumni?.org || 'GDSC';
+
   const [formData, setFormData] = useState({
     name: alumni?.name || '',
     role: alumni?.role || '',
-    batch: alumni?.batch || '2024',
-    org: alumni?.org || 'GDG',
-    era: alumni?.era || '2023 - 2024 Lead',
+    batch: alumni?.batch || '2025',
+    org: initialOrg,
+    era: initialEra,
     color: alumni?.color || '#4285F4',
     bio: alumni?.bio || '',
     image: alumni?.image || '',
     linkedin: alumni?.linkedin || '',
     github: alumni?.github || '',
     instagram: alumni?.instagram || '',
-    skills: alumni?.skills ? alumni.skills.join(', ') : '',
   });
+
+  const [skills, setSkills] = useState(() => {
+    if (Array.isArray(alumni?.skills)) return alumni.skills;
+    if (typeof alumni?.skills === 'string') {
+      return alumni.skills.split(',').map((s) => s.trim()).filter(Boolean);
+    }
+    return ['Leadership'];
+  });
+
+  const [isCustomEra, setIsCustomEra] = useState(() => !PRESET_ERAS.includes(initialEra));
+  const [isCustomOrg, setIsCustomOrg] = useState(() => !PRESET_ORGS.includes(initialOrg));
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -375,7 +425,7 @@ const AlumniModal = ({ alumni, onClose, onSave, isNew = false }) => {
       ...alumni,
       id: alumni?.id || `alumni-${Date.now()}`,
       ...formData,
-      skills: formData.skills ? formData.skills.split(',').map((s) => s.trim()).filter(Boolean) : [],
+      skills,
     });
     onClose();
   };
@@ -432,36 +482,85 @@ const AlumniModal = ({ alumni, onClose, onSave, isNew = false }) => {
                 type="text"
                 value={formData.batch}
                 onChange={(e) => setFormData({ ...formData, batch: e.target.value })}
-                placeholder="2024"
+                placeholder="2025"
                 className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white outline-none focus:border-google-blue"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Era Badge Dropdown with Custom Input Support */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Era Badge
               </label>
-              <input
-                type="text"
-                value={formData.era}
-                onChange={(e) => setFormData({ ...formData, era: e.target.value })}
-                placeholder="2023 - 2024 Lead"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white outline-none focus:border-google-blue"
-              />
+              <select
+                value={isCustomEra ? 'Custom' : formData.era}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === 'Custom') {
+                    setIsCustomEra(true);
+                  } else {
+                    setIsCustomEra(false);
+                    setFormData({ ...formData, era: val });
+                  }
+                }}
+                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white outline-none focus:border-google-blue cursor-pointer"
+              >
+                {PRESET_ERAS.map((era) => (
+                  <option key={era} value={era}>
+                    {era}
+                  </option>
+                ))}
+                <option value="Custom">Custom Era...</option>
+              </select>
+              {isCustomEra && (
+                <input
+                  type="text"
+                  required
+                  placeholder="Type custom era badge..."
+                  value={formData.era}
+                  onChange={(e) => setFormData({ ...formData, era: e.target.value })}
+                  className="mt-2 w-full px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white outline-none focus:border-google-blue"
+                />
+              )}
             </div>
+
+            {/* Organization / Realm Dropdown with Custom Input Support */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                 Organization / Realm
               </label>
-              <input
-                type="text"
-                value={formData.org}
-                onChange={(e) => setFormData({ ...formData, org: e.target.value })}
-                placeholder="GDG, GDSC, or GDGoC"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white outline-none focus:border-google-blue"
-              />
+              <select
+                value={isCustomOrg ? 'Custom' : formData.org}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === 'Custom') {
+                    setIsCustomOrg(true);
+                  } else {
+                    setIsCustomOrg(false);
+                    setFormData({ ...formData, org: val });
+                  }
+                }}
+                className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white outline-none focus:border-google-blue cursor-pointer"
+              >
+                {PRESET_ORGS.map((org) => (
+                  <option key={org} value={org}>
+                    {org}
+                  </option>
+                ))}
+                <option value="Custom">Custom Realm...</option>
+              </select>
+              {isCustomOrg && (
+                <input
+                  type="text"
+                  required
+                  placeholder="Type custom organization / realm..."
+                  value={formData.org}
+                  onChange={(e) => setFormData({ ...formData, org: e.target.value })}
+                  className="mt-2 w-full px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white outline-none focus:border-google-blue"
+                />
+              )}
             </div>
           </div>
 
@@ -489,18 +588,13 @@ const AlumniModal = ({ alumni, onClose, onSave, isNew = false }) => {
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              Skills / Technologies (comma-separated)
-            </label>
-            <input
-              type="text"
-              value={formData.skills}
-              onChange={(e) => setFormData({ ...formData, skills: e.target.value })}
-              placeholder="System Architecture, Mentorship, Go"
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-slate-900 dark:text-white outline-none focus:border-google-blue"
-            />
-          </div>
+          {/* Interactive TagInput for Skills & Technologies */}
+          <TagInput
+            label="Skills / Technologies"
+            tags={skills}
+            onChange={setSkills}
+            placeholder="Type characters to see suggestions (e.g. React, Cloud, Python)..."
+          />
 
           <div className="grid grid-cols-3 gap-2">
             <div>
@@ -572,9 +666,10 @@ const Alumni = () => {
     try {
       const saved = localStorage.getItem('gdg_alumni_list');
       const parsed = saved ? JSON.parse(saved) : null;
-      return Array.isArray(parsed) && parsed.length > 0 ? parsed : initialAlumni;
+      const list = Array.isArray(parsed) && parsed.length > 0 ? parsed : initialAlumni;
+      return sortAlumniLatestFirst(list);
     } catch {
-      return initialAlumni;
+      return sortAlumniLatestFirst(initialAlumni);
     }
   });
 
@@ -592,9 +687,10 @@ const Alumni = () => {
           _id: a._id || a.id,
           skills: Array.isArray(a.skills) ? a.skills : [],
         }));
-        setAlumniList(normalized);
+        const sorted = sortAlumniLatestFirst(normalized);
+        setAlumniList(sorted);
         try {
-          localStorage.setItem('gdg_alumni_list', JSON.stringify(normalized));
+          localStorage.setItem('gdg_alumni_list', JSON.stringify(sorted));
         } catch {}
       }
     } catch (err) {
@@ -685,20 +781,36 @@ const Alumni = () => {
   // Admin Modal state
   const [modalState, setModalState] = useState(null); // { alumni, index, isNew }
 
-  const batches = ['All', ...new Set(alumniList.map((a) => a.batch).filter(Boolean))].sort();
+  const uniqueBatches = Array.from(new Set(alumniList.map((a) => a.batch).filter(Boolean)))
+    .sort((a, b) => {
+      const numA = parseInt(String(a).replace(/\D/g, ''), 10);
+      const numB = parseInt(String(b).replace(/\D/g, ''), 10);
+      if (!isNaN(numA) && !isNaN(numB) && numA !== numB) {
+        return numB - numA; // latest batch year first (2025, 2024, ...)
+      }
+      return String(b).localeCompare(String(a), undefined, { numeric: true });
+    });
+  const batches = ['All', ...uniqueBatches];
   const orgs = ['All', 'GDG', 'GDSC', 'GDGoC'];
 
-  const handleMoveAlumni = async (index, direction) => {
-    const target = index + direction;
-    if (target < 0 || target >= alumniList.length) return;
+  const handleMoveAlumni = async (targetAlumni, direction) => {
+    const memberId = targetAlumni._id || targetAlumni.id;
+    const currentIndex = alumniList.findIndex((a) => (a._id || a.id) === memberId);
+    if (currentIndex === -1) return;
+
+    const targetIndex = currentIndex + direction;
+    if (targetIndex < 0 || targetIndex >= alumniList.length) return;
+
     const updated = [...alumniList];
-    const temp = updated[index];
-    updated[index] = updated[target];
-    updated[target] = temp;
-    saveAlumniToStorage(updated);
+    const temp = updated[currentIndex];
+    updated[currentIndex] = updated[targetIndex];
+    updated[targetIndex] = temp;
+
+    const reindexed = updated.map((item, idx) => ({ ...item, order: idx }));
+    saveAlumniToStorage(reindexed);
 
     if (isAdmin) {
-      const orderedIds = updated.map((a) => a._id).filter(Boolean);
+      const orderedIds = reindexed.map((a) => a._id).filter(Boolean);
       if (orderedIds.length > 0) {
         try {
           await api.alumni.reorder(orderedIds);
@@ -709,15 +821,15 @@ const Alumni = () => {
     }
   };
 
-  const handleDeleteAlumni = async (index) => {
-    const member = alumniList[index];
-    if (!member) return;
-    if (window.confirm(`Delete alumni entry for "${member.name}"?`)) {
-      const updated = alumniList.filter((_, i) => i !== index);
+  const handleDeleteAlumni = async (targetAlumni) => {
+    const memberId = targetAlumni._id || targetAlumni.id;
+    if (!memberId && !targetAlumni.name) return;
+    if (window.confirm(`Delete alumni entry for "${targetAlumni.name}"?`)) {
+      const updated = alumniList.filter((a) => (a._id || a.id) !== memberId);
       saveAlumniToStorage(updated);
-      if (member._id) {
+      if (targetAlumni._id) {
         try {
-          await api.alumni.delete(member._id);
+          await api.alumni.delete(targetAlumni._id);
         } catch (err) {
           console.error('Failed to delete alumni from DB:', err);
         }
@@ -749,11 +861,16 @@ const Alumni = () => {
         if (res?.data?._id) {
           saved._id = res.data._id;
           saved.id = res.data._id;
+          saved.createdAt = res.data.createdAt || new Date().toISOString();
         }
       } catch (err) {
         console.error('Failed to create alumni in DB:', err);
       }
-      saveAlumniToStorage([saved, ...alumniList]);
+      const updated = sortAlumniLatestFirst([saved, ...alumniList]).map((item, idx) => ({
+        ...item,
+        order: idx,
+      }));
+      saveAlumniToStorage(updated);
     } else {
       const targetId = saved._id || saved.id;
       if (targetId) {
@@ -763,32 +880,33 @@ const Alumni = () => {
           console.error('Failed to update alumni in DB:', err);
         }
       }
-      const updated = [...alumniList];
-      updated[modalState.index] = saved;
-      saveAlumniToStorage(updated);
+      const updated = alumniList.map((a) => ((a._id || a.id) === targetId ? { ...a, ...saved } : a));
+      saveAlumniToStorage(sortAlumniLatestFirst(updated));
     }
     fetchAlumniFromDb(true);
   };
 
-  const filteredAlumni = alumniList.filter((alumni) => {
-    const name = alumni.name || '';
-    const role = alumni.role || '';
-    const skills = Array.isArray(alumni.skills) ? alumni.skills : [];
-    const q = searchQuery.toLowerCase().trim();
+  const filteredAlumni = sortAlumniLatestFirst(
+    alumniList.filter((alumni) => {
+      const name = alumni.name || '';
+      const role = alumni.role || '';
+      const skills = Array.isArray(alumni.skills) ? alumni.skills : [];
+      const q = searchQuery.toLowerCase().trim();
 
-    const matchesSearch =
-      !q ||
-      name.toLowerCase().includes(q) ||
-      role.toLowerCase().includes(q) ||
-      skills.some((s) => typeof s === 'string' && s.toLowerCase().includes(q));
+      const matchesSearch =
+        !q ||
+        name.toLowerCase().includes(q) ||
+        role.toLowerCase().includes(q) ||
+        skills.some((s) => typeof s === 'string' && s.toLowerCase().includes(q));
 
-    const matchesBatch = selectedBatch === 'All' || alumni.batch === selectedBatch;
-    const matchesOrg =
-      selectedOrg === 'All' ||
-      (alumni.org && alumni.org.toLowerCase().includes(selectedOrg.toLowerCase()));
+      const matchesBatch = selectedBatch === 'All' || alumni.batch === selectedBatch;
+      const matchesOrg =
+        selectedOrg === 'All' ||
+        (alumni.org && alumni.org.toLowerCase().includes(selectedOrg.toLowerCase()));
 
-    return matchesSearch && matchesBatch && matchesOrg;
-  });
+      return matchesSearch && matchesBatch && matchesOrg;
+    })
+  );
 
   return (
     <div className="min-h-screen bg-[#fafafa] dark:bg-slate-950 transition-colors duration-500 pb-40 relative">
@@ -1015,8 +1133,8 @@ const Alumni = () => {
                 isAdmin={isAdmin}
                 canMoveUp={i > 0}
                 canMoveDown={i < filteredAlumni.length - 1}
-                onMoveUp={() => handleMoveAlumni(i, -1)}
-                onMoveDown={() => handleMoveAlumni(i, 1)}
+                onMoveUp={() => handleMoveAlumni(alumni, -1)}
+                onMoveDown={() => handleMoveAlumni(alumni, 1)}
                 onEdit={() =>
                   setModalState({
                     alumni,
@@ -1024,7 +1142,7 @@ const Alumni = () => {
                     isNew: false,
                   })
                 }
-                onDelete={() => handleDeleteAlumni(i)}
+                onDelete={() => handleDeleteAlumni(alumni)}
               />
             ))}
           </div>
@@ -1038,8 +1156,8 @@ const Alumni = () => {
                 isAdmin={isAdmin}
                 canMoveUp={i > 0}
                 canMoveDown={i < filteredAlumni.length - 1}
-                onMoveUp={() => handleMoveAlumni(i, -1)}
-                onMoveDown={() => handleMoveAlumni(i, 1)}
+                onMoveUp={() => handleMoveAlumni(alumni, -1)}
+                onMoveDown={() => handleMoveAlumni(alumni, 1)}
                 onEdit={() =>
                   setModalState({
                     alumni,
@@ -1047,7 +1165,7 @@ const Alumni = () => {
                     isNew: false,
                   })
                 }
-                onDelete={() => handleDeleteAlumni(i)}
+                onDelete={() => handleDeleteAlumni(alumni)}
               />
             ))}
           </div>

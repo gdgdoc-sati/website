@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FaTimes, FaTrash, FaSave, FaExclamationTriangle } from 'react-icons/fa';
 import { EVENT_TYPES, LocationSelect, FormattedDateTimeInput, StatusSelect } from '../../utils/formHelpers';
+import TagInput from '../common/TagInput';
+import { PRESET_ERAS, PRESET_ORGS } from '../../data/skillsData';
 
 // Universal item edit/create modal
 export const ItemEditorModal = ({ isOpen, onClose, onSave, item, type, title }) => {
@@ -290,6 +292,15 @@ export const ItemEditorModal = ({ isOpen, onClose, onSave, item, type, title }) 
                     />
                   </div>
                 </div>
+
+                <div className="mt-2">
+                  <TagInput
+                    label="Tags / Skills"
+                    tags={Array.isArray(formData.tags) ? formData.tags : []}
+                    onChange={(newTags) => handleChange('tags', newTags)}
+                    placeholder="Type to search tags/skills (e.g. React, Leadership, Cloud)..."
+                  />
+                </div>
               </>
             )}
 
@@ -299,7 +310,7 @@ export const ItemEditorModal = ({ isOpen, onClose, onSave, item, type, title }) 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Alumni Name
+                      Alumni Name *
                     </label>
                     <input
                       type="text"
@@ -311,15 +322,81 @@ export const ItemEditorModal = ({ isOpen, onClose, onSave, item, type, title }) 
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
-                      Era / Title
+                      Batch Year
                     </label>
                     <input
                       type="text"
-                      placeholder="The Pioneers, The Visionaries..."
-                      value={formData.era || ''}
-                      onChange={(e) => handleChange('era', e.target.value)}
+                      placeholder="e.g. 2025, 2024"
+                      value={formData.batch || ''}
+                      onChange={(e) => handleChange('batch', e.target.value)}
                       className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
                     />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Era Badge
+                    </label>
+                    <select
+                      value={PRESET_ERAS.includes(formData.era) ? formData.era : (formData.era ? 'Custom' : PRESET_ERAS[0])}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val !== 'Custom') {
+                          handleChange('era', val);
+                        }
+                      }}
+                      className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none focus:border-google-blue cursor-pointer"
+                    >
+                      {PRESET_ERAS.map((era) => (
+                        <option key={era} value={era}>
+                          {era}
+                        </option>
+                      ))}
+                      <option value="Custom">Custom Era...</option>
+                    </select>
+                    {!PRESET_ERAS.includes(formData.era) && (
+                      <input
+                        type="text"
+                        placeholder="Type custom era..."
+                        value={formData.era || ''}
+                        onChange={(e) => handleChange('era', e.target.value)}
+                        className="mt-2 w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
+                      />
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Organization / Realm
+                    </label>
+                    <select
+                      value={PRESET_ORGS.includes(formData.org) ? formData.org : (formData.org ? 'Custom' : PRESET_ORGS[0])}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val !== 'Custom') {
+                          handleChange('org', val);
+                        }
+                      }}
+                      className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-none focus:border-google-blue cursor-pointer"
+                    >
+                      {PRESET_ORGS.map((org) => (
+                        <option key={org} value={org}>
+                          {org}
+                        </option>
+                      ))}
+                      <option value="Custom">Custom Realm...</option>
+                    </select>
+                    {!PRESET_ORGS.includes(formData.org) && (
+                      <input
+                        type="text"
+                        placeholder="Type custom realm..."
+                        value={formData.org || ''}
+                        onChange={(e) => handleChange('org', e.target.value)}
+                        className="mt-2 w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
+                      />
+                    )}
                   </div>
                 </div>
 
@@ -360,6 +437,13 @@ export const ItemEditorModal = ({ isOpen, onClose, onSave, item, type, title }) 
                     className="w-full p-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white"
                   />
                 </div>
+
+                <TagInput
+                  label="Skills / Technologies"
+                  tags={Array.isArray(formData.skills) ? formData.skills : []}
+                  onChange={(newSkills) => handleChange('skills', newSkills)}
+                  placeholder="Type to search skills (e.g. React, Cloud, Python)..."
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>

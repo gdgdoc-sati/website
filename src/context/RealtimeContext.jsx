@@ -13,9 +13,15 @@ export const RealtimeProvider = ({ children }) => {
   const [lastUpdate, setLastUpdate] = useState(null);
   const eventSourceRef = useRef(null);
   const reconnectTimeoutRef = useRef(null);
+  const retryCountRef = useRef(0);
   const isMountedRef = useRef(true);
 
   const connectSSE = useCallback(() => {
+    // Don't connect or reconnect if the tab is hidden to save client & server resources
+    if (typeof document !== 'undefined' && document.hidden) {
+      return;
+    }
+
     // If an existing connection exists, close it cleanly
     if (eventSourceRef.current) {
       try {
@@ -34,6 +40,7 @@ export const RealtimeProvider = ({ children }) => {
       es.onopen = () => {
         if (!isMountedRef.current) return;
         setIsConnected(true);
+        retryCountRef.current = 0; // reset retry count on successful connection
       };
 
       // Listen to generic messages (like initial CONNECTED handshake)
@@ -42,6 +49,12 @@ export const RealtimeProvider = ({ children }) => {
           const parsed = JSON.parse(e.data);
           if (parsed?.type === 'CONNECTED') {
             setIsConnected(true);
+            retryCountRef.current = 0;
+          } else if (parsed?.status === 'SERVERLESS_MODE') {
+            // Serverless mode detected (e.g. Vercel) - close cleanly without reconnecting
+            setIsConnected(false);
+            es.close();
+            eventSourceRef.current = null;
           }
         } catch {
           // ignore keepalive or plain text
@@ -81,23 +94,24 @@ export const RealtimeProvider = ({ children }) => {
         } catch {}
         eventSourceRef.current = null;
 
-        // Reconnect after 4 seconds
+        // Exponential backoff to avoid draining Vercel compute or flooding the network
+        retryCountRef.current += 1;
+        const delay = Math.min(60000, 4000 * Math.pow(1.5, Math.min(retryCountRef.current, 6)));
+
         clearTimeout(reconnectTimeoutRef.current);
-        reconnectTimeoutRef.current = setTimeout(() => {
-          if (isMountedRef.current) {
-            connectSSE();
-          }
-        }, 4000);
+        // If failed more than 4 times, wait for user to focus the tab instead of infinite tight loop
+        if (retryCountRef.current <= 4) {
+          reconnectTimeoutRef.current = setTimeout(() => {
+            if (isMountedRef.current && (!document.hidden)) {
+              connectSSE();
+            }
+          }, delay);
+        }
       };
     } catch (err) {
       console.warn('[Realtime] Could not establish EventSource:', err);
       setIsConnected(false);
       clearTimeout(reconnectTimeoutRef.current);
-      reconnectTimeoutRef.current = setTimeout(() => {
-        if (isMountedRef.current) {
-          connectSSE();
-        }
-      }, 5000);
     }
   }, []);
 
@@ -105,15 +119,31 @@ export const RealtimeProvider = ({ children }) => {
     isMountedRef.current = true;
     connectSSE();
 
-    // Reconnect immediately if browser reconnects or window regains focus
+    // Reconnect or refresh when tab becomes visible or browser comes back online
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        retryCountRef.current = 0;
+        connectSSE();
+      } else if (eventSourceRef.current) {
+        try {
+          eventSourceRef.current.close();
+        } catch {}
+        eventSourceRef.current = null;
+        setIsConnected(false);
+      }
+    };
+
     const handleOnline = () => {
+      retryCountRef.current = 0;
       connectSSE();
     };
 
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     window.addEventListener('online', handleOnline);
 
     return () => {
       isMountedRef.current = false;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('online', handleOnline);
       clearTimeout(reconnectTimeoutRef.current);
       if (eventSourceRef.current) {
