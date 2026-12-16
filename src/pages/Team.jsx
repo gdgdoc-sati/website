@@ -419,6 +419,69 @@ const MemberEditModal = ({ member, onClose, onSave, isNew = false, currentDomain
   );
 };
 
+// --- Helper: Identify Media Sub-Domain Ribbon (Video Editor, Graphics, Content) ---
+const getMediaDomainRibbon = (member, domain) => {
+  const isMedia =
+    domain === 'media' ||
+    member?.category === 'social' ||
+    String(member?.team || '').toLowerCase().includes('media');
+
+  if (!isMedia) return null;
+
+  const roleStr = String(member?.role || '').toLowerCase();
+  const skillsStr = Array.isArray(member?.tags)
+    ? member.tags.join(' ').toLowerCase()
+    : Array.isArray(member?.skills)
+    ? member.skills.join(' ').toLowerCase()
+    : '';
+  const combined = `${roleStr} ${skillsStr}`;
+
+  // Prioritize role title first so e.g. "Motion Graphics" in a Video Editor's skills doesn't override
+  if (
+    roleStr.includes('video') ||
+    roleStr.includes('reel') ||
+    (!roleStr.includes('graphic') &&
+      !roleStr.includes('content') &&
+      (combined.includes('video editing') || combined.includes('premiere') || combined.includes('davinci')))
+  ) {
+    return {
+      label: 'Video Editor',
+      glassClass:
+        'bg-gradient-to-r from-blue-500/25 via-sky-100/65 to-indigo-500/25 dark:from-blue-500/35 dark:via-sky-300/20 dark:to-indigo-500/35 text-blue-950 dark:text-blue-50',
+    };
+  }
+
+  if (
+    roleStr.includes('graphic') ||
+    roleStr.includes('design') ||
+    (!roleStr.includes('content') &&
+      (combined.includes('graphic design') ||
+        combined.includes('figma') ||
+        combined.includes('illustrator') ||
+        combined.includes('visual arts')))
+  ) {
+    return {
+      label: 'Graphics',
+      glassClass:
+        'bg-gradient-to-r from-fuchsia-500/25 via-pink-100/65 to-violet-500/25 dark:from-fuchsia-500/35 dark:via-pink-300/20 dark:to-violet-500/35 text-fuchsia-950 dark:text-fuchsia-50',
+    };
+  }
+
+  if (
+    roleStr.includes('content') ||
+    combined.includes('content writing') ||
+    combined.includes('copywriting')
+  ) {
+    return {
+      label: 'Content',
+      glassClass:
+        'bg-gradient-to-r from-emerald-500/25 via-teal-100/65 to-cyan-500/25 dark:from-emerald-500/35 dark:via-teal-300/20 dark:to-cyan-500/35 text-emerald-950 dark:text-emerald-50',
+    };
+  }
+
+  return null;
+};
+
 // --- Profile Card (List view on mobile, Original Grid Card on sm/desktop) ---
 const ProfileCard = ({
   member,
@@ -433,6 +496,8 @@ const ProfileCard = ({
   canMoveLeft,
   canMoveRight
 }) => {
+  const mediaRibbon = getMediaDomainRibbon(member, domain);
+
   return (
     <motion.div
       layoutId={`card-${member.name}`}
@@ -440,6 +505,20 @@ const ProfileCard = ({
       onClick={onClick}
       className="group relative bg-white dark:bg-slate-900 rounded-2xl overflow-hidden cursor-pointer border border-slate-100 dark:border-slate-800 hover:shadow-xl transition-all duration-300 flex flex-row sm:flex-col items-center sm:items-stretch justify-between"
     >
+      {/* 45-degree Tilted Liquid Glass Corner Ribbon for Media Sub-Domains */}
+      {mediaRibbon && (
+        <div
+          className="pointer-events-none absolute top-0 left-0 z-20 w-24 h-24 sm:w-28 sm:h-28 overflow-hidden select-none"
+          title={mediaRibbon.label}
+        >
+          <span
+            className={`absolute block w-[95px] sm:w-[152px] top-[12px] -left-[28px] sm:top-[24px] sm:-left-[37px] -rotate-45 py-[2px] sm:py-[3px] text-center text-[5.5px] sm:text-[9px] font-extrabold uppercase tracking-[0.1em] backdrop-blur-md backdrop-saturate-150 border-y border-white/70 dark:border-white/25 shadow-[0_4px_14px_rgba(15,23,42,0.12),inset_0_1px_1px_rgba(255,255,255,0.85)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.3)] transition-all duration-300 group-hover:brightness-110 ${mediaRibbon.glassClass}`}
+          >
+            {mediaRibbon.label}
+          </span>
+        </div>
+      )}
+
       {/* Accent bar (Left bar in mobile list view, Top bar on desktop card) */}
       <div
         className="w-1 self-stretch sm:self-auto sm:h-1 sm:w-full shrink-0"

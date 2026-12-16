@@ -1,25 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { api } from '../../services/api';
+import {
+  decodeGoogleJwt,
+  ensureGsiScript,
+  resolveGoogleClientId,
+} from '../../utils/googleAuthHelper';
 
 // Default GDG Google Client ID
 const DEFAULT_GOOGLE_CLIENT_ID = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GOOGLE_CLIENT_ID) || '';
-
-function decodeJwt(token) {
-  try {
-    const base64Url = token.split('.')[1];
-    if (!base64Url) return null;
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split('')
-        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
-    );
-    return JSON.parse(jsonPayload);
-  } catch {
-    return null;
-  }
-}
 
 const GoogleAuthButton = ({ onSuccess, onError, isSignup = false, disabled = false }) => {
   const buttonRef = useRef(null);
@@ -32,30 +19,17 @@ const GoogleAuthButton = ({ onSuccess, onError, isSignup = false, disabled = fal
   // If client ID is not defined in env, sync from backend without blocking
   useEffect(() => {
     if (!import.meta.env.VITE_GOOGLE_CLIENT_ID) {
-      api.auth.getGoogleClientId()
-        .then((res) => {
-          if (res?.clientId && res.clientId !== clientId) {
-            setClientId(res.clientId);
-          }
-        })
-        .catch((err) => {
-          console.info('Using configured Google client ID:', err.message);
-        });
+      resolveGoogleClientId().then((id) => {
+        if (id && id !== clientId) {
+          setClientId(id);
+        }
+      });
     }
-  }, []);
+  }, [clientId]);
 
   // Ensure Google Identity Services script is present in head
   useEffect(() => {
-    if (!window.google?.accounts?.id && !window.google?.accounts?.oauth2) {
-      const existingScript = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
-      if (!existingScript) {
-        const script = document.createElement('script');
-        script.src = 'https://accounts.google.com/gsi/client';
-        script.async = true;
-        script.defer = true;
-        document.head.appendChild(script);
-      }
-    }
+    ensureGsiScript();
   }, []);
 
   // Initialize Google Identity Services button overlay
@@ -77,7 +51,7 @@ const GoogleAuthButton = ({ onSuccess, onError, isSignup = false, disabled = fal
               if (response?.credential) {
                 setLoading(true);
                 try {
-                  const decoded = decodeJwt(response.credential);
+                  const decoded = decodeGoogleJwt(response.credential);
                   await onSuccess({
                     credential: response.credential,
                     email: decoded?.email,
@@ -92,8 +66,11 @@ const GoogleAuthButton = ({ onSuccess, onError, isSignup = false, disabled = fal
                 }
               }
             },
-            auto_select: false,
+            auto_select: true,
             cancel_on_tap_outside: true,
+            context: isSignup ? 'signup' : 'signin',
+            itp_support: true,
+            use_fedcm_for_prompt: true,
           });
 
           buttonRef.current.innerHTML = '';

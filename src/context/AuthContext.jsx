@@ -7,6 +7,7 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [token, setToken] = useState(localStorage.getItem('gdg_token') || null);
   const [loading, setLoading] = useState(true);
+  const [justLoggedOut, setJustLoggedOut] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
@@ -23,11 +24,11 @@ export const AuthProvider = ({ children }) => {
         if (res.success && res.user) {
           setUser(res.user);
         } else {
-          logout();
+          logout(false);
         }
       } catch (err) {
         console.warn('Session expired or invalid token:', err.message);
-        logout();
+        logout(false);
       } finally {
         setLoading(false);
       }
@@ -36,14 +37,19 @@ export const AuthProvider = ({ children }) => {
     fetchMe();
   }, [token]);
 
-  const login = async (email, password) => {
-    const res = await api.auth.login({ email, password });
-    if (res.success && res.token) {
+  const applyAuthSession = (res) => {
+    if (res?.success && res?.token) {
       localStorage.setItem('gdg_token', res.token);
+      setJustLoggedOut(false);
       setToken(res.token);
       setUser(res.user);
     }
     return res;
+  };
+
+  const login = async (email, password) => {
+    const res = await api.auth.login({ email, password });
+    return applyAuthSession(res);
   };
 
   const sendLoginOtp = async (email) => {
@@ -52,12 +58,7 @@ export const AuthProvider = ({ children }) => {
 
   const loginWithOtp = async (email, otp) => {
     const res = await api.auth.verifyLoginOtp({ email, otp });
-    if (res.success && res.token) {
-      localStorage.setItem('gdg_token', res.token);
-      setToken(res.token);
-      setUser(res.user);
-    }
-    return res;
+    return applyAuthSession(res);
   };
 
   const sendSignupOtp = async (name, email, password) => {
@@ -66,12 +67,7 @@ export const AuthProvider = ({ children }) => {
 
   const verifySignupOtp = async (email, otp) => {
     const res = await api.auth.verifySignupOtp({ email, otp });
-    if (res.success && res.token) {
-      localStorage.setItem('gdg_token', res.token);
-      setToken(res.token);
-      setUser(res.user);
-    }
-    return res;
+    return applyAuthSession(res);
   };
 
   const sendForgotPasswordOtp = async (email) => {
@@ -84,28 +80,27 @@ export const AuthProvider = ({ children }) => {
 
   const signup = async (name, email, password) => {
     const res = await api.auth.signup({ name, email, password });
-    if (res.success && res.token) {
-      localStorage.setItem('gdg_token', res.token);
-      setToken(res.token);
-      setUser(res.user);
-    }
-    return res;
+    return applyAuthSession(res);
   };
 
   const googleAuth = async (userData) => {
     const res = await api.auth.googleAuth(userData);
-    if (res.success && res.token) {
-      localStorage.setItem('gdg_token', res.token);
-      setToken(res.token);
-      setUser(res.user);
-    }
-    return res;
+    return applyAuthSession(res);
   };
 
-  const logout = () => {
+  const logout = (manual = true) => {
     localStorage.removeItem('gdg_token');
     setToken(null);
     setUser(null);
+    if (manual) {
+      // Only suppress auto-prompt in current SPA state right after clicking Log Out;
+      // refreshing or revisiting the site resets this automatically so auto-login runs again.
+      setJustLoggedOut(true);
+    }
+  };
+
+  const clearJustLoggedOut = () => {
+    setJustLoggedOut(false);
   };
 
   const updateProfile = async (profileData) => {
@@ -165,6 +160,8 @@ export const AuthProvider = ({ children }) => {
         resetPasswordWithOtp,
         googleAuth,
         logout,
+        justLoggedOut,
+        clearJustLoggedOut,
         deleteAccount,
         updateProfile,
         refreshUser,

@@ -5,6 +5,7 @@ import { RealtimeProvider } from './context/RealtimeContext';
 import { NotificationProvider } from './context/NotificationContext';
 import { ToastProvider } from './context/ToastContext';
 import Layout from './components/Layout';
+import GoogleOneTap from './components/auth/GoogleOneTap';
 
 // Lazy-loaded routes for code splitting
 const Home = lazy(() => import('./pages/Home'));
@@ -88,6 +89,7 @@ function App() {
       <RealtimeProvider>
         <NotificationProvider>
           <ToastProvider>
+            <GoogleOneTap />
             <SmoothScroll />
             <Layout>
               <Suspense fallback={<PageSkeleton />}>
