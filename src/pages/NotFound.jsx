@@ -1,76 +1,117 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { FaHome } from 'react-icons/fa';
-import usePageSEO from '../hooks/usePageSEO';
-import Dino3DGame from '../components/Dino3DGame';
+import { FaHome, FaEnvelope } from 'react-icons/fa';
+import { usePageSEO } from '../hooks/usePageSEO';
+
+const DESKTOP_VIDEO_URL =
+    'https://res.cloudinary.com/lydk5lda/video/upload/v1797446813/404_page.mp4';
+const MOBILE_VIDEO_URL =
+    'https://res.cloudinary.com/lydk5lda/video/upload/v1797446889/404_page_phone.mp4';
+const DESKTOP_LOOP_START = 5.04;
+const MOBILE_LOOP_START = 4.21;
 
 const NotFound = () => {
-  usePageSEO({
-    title: '404 - Page Not Found',
-    description: 'The requested page does not exist on GDG on Campus SATI Vidisha. Play the classic Dino game or head back to camp!',
-    path: '/404',
-  });
+    const videoRef = useRef(null);
+    const [isMobile, setIsMobile] = useState(() =>
+        typeof window !== 'undefined'
+            ? window.matchMedia('(max-width: 767px)').matches
+            : false
+    );
 
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pt-15 pb-20 transition-colors duration-500">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center">
+    usePageSEO({
+        title: '404 - Page Not Found',
+        description:
+            "Oops, I think we're lost... The page you are looking for doesn't exist, has been moved, or is still being compiled.",
+        path: '/404',
+    });
 
-        {/* 404 Header & Brand Kit Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-center max-w-3xl mb-8"
-        >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-google-red/10 dark:bg-google-red/20 border border-google-red/30 text-google-red text-xs sm:text-sm font-bold uppercase tracking-wider mb-4">
-            <span className="w-2 h-2 rounded-full bg-google-red animate-ping" />
-            404 • Page Not Found
-          </div>
+    useEffect(() => {
+        window.scrollTo(0, 0);
+        const prevBodyOverflow = document.body.style.overflow;
+        const prevHtmlOverflow = document.documentElement.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
 
-          <h1 className="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white tracking-tight mb-4">
-            Lost in the <span className="bg-gradient-to-r from-google-blue via-google-red to-google-yellow bg-clip-text text-transparent">Extinction Zone</span>?
-          </h1>
+        return () => {
+            document.body.style.overflow = prevBodyOverflow;
+            document.documentElement.style.overflow = prevHtmlOverflow;
+        };
+    }, []);
 
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
-            The page you requested may have been moved, renamed, or vanished like the prehistoric era.
-            While our campus developers track down the lost coordinates, challenge our mascot Dino!
-          </p>
-        </motion.div>
+    useEffect(() => {
+        const mediaQuery = window.matchMedia('(max-width: 767px)');
+        const handleChange = (event) => setIsMobile(event.matches);
 
-        {/* Dinosaur 3D Arcade Game */}
-        <div className="w-full max-w-6xl">
-          <Dino3DGame />
-        </div>
+        setIsMobile(mediaQuery.matches);
+        mediaQuery.addEventListener('change', handleChange);
+        return () => mediaQuery.removeEventListener('change', handleChange);
+    }, []);
 
-        {/* Useful Navigation Hub (Google Colors Palette) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-4"
-        >
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-google-blue hover:bg-blue-600 text-white font-bold text-sm shadow-lg shadow-google-blue/25 hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300"
-          >
-            <FaHome size={15} />
-            Back to Home
-          </Link>
-        </motion.div>
+    const videoSrc = isMobile ? MOBILE_VIDEO_URL : DESKTOP_VIDEO_URL;
+    const loopStart = isMobile ? MOBILE_LOOP_START : DESKTOP_LOOP_START;
 
-        {/* Help footer footnote */}
-        <p className="mt-8 text-xs text-slate-400 text-center">
-          Think this is a broken link on our end?{' '}
-          <Link to="/contact" className="text-google-blue hover:underline font-semibold">
-            Report it to the GDGoC SATI tech team
-          </Link>
-          .
-        </p>
+    const handleVideoEnded = () => {
+        const video = videoRef.current;
+        if (!video) return;
+        video.currentTime = loopStart;
+        video.play().catch(() => {});
+    };
 
-      </div>
-    </div>
-  );
+    return (
+        <section className="relative h-[100dvh] overflow-hidden">
+            {/* Fixed Full-Screen Background Video */}
+            <video
+                key={videoSrc}
+                ref={videoRef}
+                src={videoSrc}
+                autoPlay
+                muted
+                playsInline
+                preload="auto"
+                onEnded={handleVideoEnded}
+                className="fixed inset-0 z-0 h-[100dvh] w-full bg-slate-950 object-cover pointer-events-none select-none"
+            />
+
+            {/* Bottom Overlay Elements */}
+            <div className="relative z-10 flex h-full flex-col justify-end">
+                <div className="w-full bg-gradient-to-t from-slate-950/90 via-slate-950/65 to-transparent px-4 pt-12 pb-6 sm:px-6 sm:pt-16 sm:pb-10">
+                    <motion.div
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        className="mx-auto max-w-2xl text-center"
+                    >
+                        <h1 className="font-heading text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl drop-shadow-md">
+                            Oops, I think we&apos;re lost...
+                        </h1>
+
+                        <p className="mt-3 text-sm font-medium leading-relaxed text-slate-200 sm:mt-4 sm:text-base md:text-lg drop-shadow">
+                            The page you are looking for doesn&apos;t exist, has been moved, or is
+                            still being compiled.
+                        </p>
+
+                        <div className="mt-6 flex flex-row items-center justify-center gap-3 sm:mt-8 sm:flex-row sm:gap-4">
+                            <Link
+                                to="/"
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-google-blue px-7 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/30 transition-all hover:-translate-y-0.5 hover:bg-blue-600 sm:w-auto sm:text-base"
+                            >
+                                <FaHome />
+                                Home
+                            </Link>
+                            <Link
+                                to="/contact"
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/25 bg-white/15 px-7 py-3 text-sm font-bold text-white backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-white/25 sm:w-auto sm:text-base"
+                            >
+                                <FaEnvelope />
+                                Contact Us
+                            </Link>
+                        </div>
+                    </motion.div>
+                </div>
+            </div>
+        </section>
+    );
 };
 
 export default NotFound;
