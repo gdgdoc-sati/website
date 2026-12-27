@@ -24,6 +24,7 @@ const NotFound = () => {
         description:
             "Oops, I think we're lost... The page you are looking for doesn't exist, has been moved, or is still being compiled.",
         path: '/404',
+        noindex: true,
     });
 
     useEffect(() => {

@@ -1166,8 +1166,45 @@ const Alumni = () => {
           </div>
         )}
 
+        {/* Editorial Chapter Legacy & Mentorship Section (prevents thin/Soft-404 states during async fetch) */}
+        <section className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-google-blue/10 text-google-blue mb-3">
+              2024 Cohort · The Pioneers
+            </span>
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white mb-2">
+              Founding Campus Builders
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              The pioneering leads established the initial GDSC chapter infrastructure at Samrat Ashok Technological Institute, Vidisha—launching peer study groups, Linux install fests, and foundational web and Android cohorts.
+            </p>
+          </div>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-google-red/10 text-google-red mb-3">
+              2025 Cohort · Ecosystem Growth
+            </span>
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white mb-2">
+              Transition to GDGoC SATI
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Expanding across technical, events, media, and management domains, alumni leaders scaled campus hackathons, Cloud Study Jams, and inter-college developer collaborations across Madhya Pradesh.
+            </p>
+          </div>
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-google-green/10 text-google-green mb-3">
+              Mentorship & Impact
+            </span>
+            <h2 className="text-lg font-extrabold text-slate-900 dark:text-white mb-2">
+              Continuous Alumni Guidance
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              Graduated leads now working across software engineering, cloud architecture, and product teams regularly return for architecture reviews, mock interviews, career panels, and Solution Challenge mentorship.
+            </p>
+          </div>
+        </section>
+
         {/* Simple Footer CTA (Exact Original) */}
-        <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} className="mt-40 text-center">
+        <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} className="mt-20 text-center">
           <div className="inline-block p-1 bg-gradient-to-r from-google-blue via-google-red to-google-yellow rounded-[3rem]">
             <div className="bg-white dark:bg-slate-900 px-12 py-8 rounded-[2.9rem]">
               <h2 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white mb-6">

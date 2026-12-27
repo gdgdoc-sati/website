@@ -24,6 +24,7 @@ const Notifications = () => {
     title: 'Notifications & Alerts',
     description: 'View chapter notifications, event RSVP updates, community announcements, and messages.',
     path: '/notifications',
+    noindex: true,
   });
 
   const {

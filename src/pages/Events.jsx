@@ -1235,6 +1235,56 @@ const Events = () => {
             />
           </div>
         )}
+
+        {/* Chapter Event Formats & Learning Pathways */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 pt-12 border-t border-slate-200/80 dark:border-slate-800">
+          <div className="max-w-3xl mb-8">
+            <span className="inline-block px-3 py-1 rounded-full bg-google-blue/10 text-google-blue text-[11px] font-bold uppercase tracking-wider mb-3">
+              Chapter Program Guide
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-3">
+              How Our Developer Events &amp; Programs Work
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              Every academic semester at SATI Vidisha blends multi-week guided certification labs, 24-hour inter-college hackathons, and interactive engineering sessions led by peers, alumni, and regional industry speakers.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <article className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                Google Cloud Study Jams
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Structured hands-on cohorts in Cloud Computing, Kubernetes, and Generative AI where students earn verified Google Cloud Skill Badges with live mentor support.
+              </p>
+            </article>
+            <article className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                Hackathons &amp; Buildathons
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Multi-stage innovation sprints taking student squads from problem ideation and MVP demos to live overnight coding and final jury pitches.
+              </p>
+            </article>
+            <article className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                Technical Workshops
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Code-along lab sessions focused on Web Architecture, Computer Vision, Machine Learning pipelines, Git workflows, and modern mobile engineering.
+              </p>
+            </article>
+            <article className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                Kick-offs &amp; Conferences
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Community town halls, Info Sessions, and regional DevFest delegations connecting SATI Vidisha developers with the wider central India tech ecosystem.
+              </p>
+            </article>
+          </div>
+        </section>
       </div>
 
       {/* Admin Event Edit/Add Modal */}

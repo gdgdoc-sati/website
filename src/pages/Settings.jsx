@@ -26,6 +26,7 @@ const Settings = () => {
     title: 'Account Settings',
     description: 'Manage account credentials, profile privacy settings, notifications, and security options.',
     path: '/settings',
+    noindex: true,
   });
 
   const { user, loading, isAuthenticated, updateProfile, deleteAccount } = useAuth();

@@ -23,6 +23,7 @@ const Signup = () => {
     title: 'Create Account',
     description: 'Join the GDG on Campus SATI Vidisha student developer community, build open source projects, and attend hackathons.',
     path: '/signup',
+    noindex: true,
   });
 
   // Step: 'details' | 'otp'

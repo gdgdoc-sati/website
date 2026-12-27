@@ -22,6 +22,7 @@ const Login = () => {
     title: 'Sign In',
     description: 'Log in to your GDG on Campus SATI Vidisha community account using Email, OTP, or Google single sign-on.',
     path: '/login',
+    noindex: true,
   });
 
   // Tabs: 'password' | 'otp'

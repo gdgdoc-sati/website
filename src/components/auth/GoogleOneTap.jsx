@@ -60,6 +60,15 @@ const GoogleOneTap = () => {
     if (loading || isAuthenticated || !clientId || justLoggedOut) return;
     if (hasPromptedRef.current || isAuthenticatingRef.current) return;
 
+    // Skip One Tap / FedCM prompts for automated crawlers & headless browsers
+    const isAutomatedCrawler =
+      typeof navigator !== 'undefined' &&
+      (navigator.webdriver ||
+        /bot|crawl|spider|googlebot|inspection|mediapartners|adsbot|lighthouse|headless/i.test(
+          navigator.userAgent || ''
+        ));
+    if (isAutomatedCrawler) return;
+
     let cancelled = false;
     let intervalId = null;
     let attempts = 0;

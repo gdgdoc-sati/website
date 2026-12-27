@@ -22,6 +22,18 @@ export const RealtimeProvider = ({ children }) => {
       return;
     }
 
+    // Vercel serverless backend disables persistent SSE (returns JSON), and crawlers/bots
+    // should not open SSE streams (prevents EventSource MIME-type console errors in Search Console)
+    const isCrawler =
+      typeof navigator !== 'undefined' &&
+      /bot|crawl|spider|googlebot|inspection|mediapartners|adsbot|lighthouse|headless/i.test(
+        navigator.userAgent || ''
+      );
+    if (isCrawler || API_BASE.includes('vercel.app')) {
+      setIsConnected(false);
+      return;
+    }
+
     // If an existing connection exists, close it cleanly
     if (eventSourceRef.current) {
       try {

@@ -1181,6 +1181,48 @@ const Team = () => {
             )}
           </AnimatePresence>
         </div>
+
+        {/* Chapter Governance & Domain Structure */}
+        <section className="pt-12 border-t border-slate-200/80 dark:border-slate-800">
+          <div className="max-w-3xl mb-8">
+            <span className="inline-block px-3 py-1 rounded-full bg-google-blue/10 text-google-blue text-[11px] font-bold uppercase tracking-wider mb-3">
+              Chapter Structure
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-3">
+              How Our Four Core Domains Operate
+            </h2>
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              GDG on Campus SATI Vidisha is organized by student leads collaborating across four specialized teams—enabling high-quality engineering workshops, hackathons, creative storytelling, and community operations throughout the academic year.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <article className="bg-slate-50/80 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">Technical Team</h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Conducts coding workshops, maintains open-source chapter web infrastructure, mentors Cloud Study Jams, and reviews hackathon prototypes.
+              </p>
+            </article>
+            <article className="bg-slate-50/80 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">Media &amp; Design Team</h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Crafts visual brand identities, event posters, UI motion reels, and photography coverage across Instagram, YouTube, and LinkedIn.
+              </p>
+            </article>
+            <article className="bg-slate-50/80 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">Events Team</h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Designs hackathon schedules, coordinates speaker sessions, manages participant check-ins, and oversees interactive stage engagement.
+              </p>
+            </article>
+            <article className="bg-slate-50/80 dark:bg-slate-900 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">Management Team</h3>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Handles campus partnerships, sponsor outreach, institutional approvals at SATI Vidisha, and cross-college collaboration logistics.
+              </p>
+            </article>
+          </div>
+        </section>
       </div>
 
       {/* Global Profile Details Modal (Exact Original) */}

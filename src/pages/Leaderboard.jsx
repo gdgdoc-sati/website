@@ -67,6 +67,7 @@ const Leaderboard = () => {
     title: event ? `${event.title} - Leaderboard` : 'Study Jam Leaderboard',
     description: `Official leaderboard and participant progress for ${event?.title || 'Study Jams'} at GDG on Campus SATI Vidisha.`,
     path: `/events/${id || eventSlug}/leaderboard`,
+    noindex: true,
   });
 
   const eventTitle = event?.title || 'Google Cloud Study Learn 2026';

@@ -42,6 +42,7 @@ const Admin = () => {
     title: 'Admin Console',
     description: 'GDG on Campus SATI Vidisha administration portal for managing events, showcase projects, and member directories.',
     path: '/admin',
+    noindex: true,
   });
 
   const { user, isAdmin, isAuthenticated, loading: authLoading, login } = useAuth();

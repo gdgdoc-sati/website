@@ -98,8 +98,9 @@ export function getTitleForPath(pathname) {
  * @param {string} [options.description] - 140-160 char page summary
  * @param {string} [options.path] - e.g. '/events'
  * @param {string} [options.image] - Custom og:image URL
+ * @param {boolean} [options.noindex] - Set true for utility/auth/admin/404 routes
  */
-export function usePageSEO({ title, description, path = '', image = `${BASE_URL}/preview.png` }) {
+export function usePageSEO({ title, description, path = '', image = `${BASE_URL}/preview.png`, noindex = false }) {
   useEffect(() => {
     // 1. Update Title in Browser Tab
     const fullTitle = title ? `${title} | ${SITE_BRAND}` : `${SITE_BRAND} | Google Developer Groups`;
@@ -117,7 +118,15 @@ export function usePageSEO({ title, description, path = '', image = `${BASE_URL}
       element.setAttribute('content', value);
     };
 
-    // 3. Update Standard & Social Meta
+    // 3. Robots directive (indexable content vs utility/auth/iframe pages)
+    setMeta(
+      'robots',
+      noindex
+        ? 'noindex, nofollow'
+        : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
+    );
+
+    // 4. Update Standard & Social Meta
     if (description) {
       setMeta('description', description);
       setMeta('og:description', description, true);
@@ -132,11 +141,13 @@ export function usePageSEO({ title, description, path = '', image = `${BASE_URL}
     setMeta('og:image:height', '1080', true);
     setMeta('twitter:image', image);
 
-    const canonicalUrl = `${BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+    const rawPath = path.startsWith('/') ? path : `/${path}`;
+    const normalizedPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
+    const canonicalUrl = `${BASE_URL}${normalizedPath}`;
     setMeta('og:url', canonicalUrl, true);
     setMeta('twitter:url', canonicalUrl);
 
-    // 4. Update Canonical Link
+    // 5. Update Canonical Link
     let canonicalTag = document.querySelector('link[rel="canonical"]');
     if (!canonicalTag) {
       canonicalTag = document.createElement('link');
@@ -144,7 +155,7 @@ export function usePageSEO({ title, description, path = '', image = `${BASE_URL}
       document.head.appendChild(canonicalTag);
     }
     canonicalTag.setAttribute('href', canonicalUrl);
-  }, [title, description, path, image]);
+  }, [title, description, path, image, noindex]);
 }
 
 export default usePageSEO;

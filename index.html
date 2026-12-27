@@ -31,7 +31,27 @@
   <meta name="copyright" content="Copyright (c) 2025-2026 Safal Tiwari & GDGoC SATI" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
   <meta name="application-name" content="GDGoC SATI" />
-  <link rel="canonical" href="https://gdgocsati.vercel.app/" />
+  <script>
+    (function () {
+      var origin = 'https://gdgocsati.vercel.app';
+      var rawPath = window.location.pathname || '/';
+      var cleanPath = rawPath === '/' ? '/' : rawPath.replace(/\/+$/, '');
+      var canonicalUrl = origin + cleanPath;
+      var noindexPatterns = [
+        /^\/(login|signup|admin|settings|notifications|profile|leaderboard)(\/|$)/i,
+        /^\/events\/[^/]+\/leaderboard(\/|$)/i,
+        /^\/404(\/|$)/i
+      ];
+      if (noindexPatterns.some(function (re) { return re.test(cleanPath); })) {
+        var robotsMeta = document.querySelector('meta[name="robots"]');
+        if (robotsMeta) robotsMeta.setAttribute('content', 'noindex, nofollow');
+      }
+      var link = document.createElement('link');
+      link.rel = 'canonical';
+      link.href = canonicalUrl;
+      document.head.appendChild(link);
+    })();
+  </script>
   <link rel="author" type="text/plain" href="https://gdgocsati.vercel.app/humans.txt" title="Humans TXT Developer Credits" />
   <link rel="alternate" type="text/plain" href="https://gdgocsati.vercel.app/llms.txt" title="LLM Context Documentation" />
   <link rel="alternate" type="text/plain" href="https://gdgocsati.vercel.app/llms-full.txt" title="Full LLM Knowledge Base" />

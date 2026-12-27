@@ -93,6 +93,7 @@ const Profile = () => {
     title: `${displayName} - Developer Profile`,
     description: `Developer profile, portfolio projects, and community achievements of ${displayName} at GDG on Campus SATI Vidisha.`,
     path: paramUsername ? `/profile/${paramUsername}` : '/profile',
+    noindex: true,
   });
 
   // Edit Mode toggle

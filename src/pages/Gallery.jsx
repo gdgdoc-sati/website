@@ -915,6 +915,50 @@ const Gallery = () => {
               window.scrollTo({ top: 380, behavior: 'smooth' });
             }}
           />
+
+          {/* Editorial Archive Guide (ensures meaningful textual context even during async album fetch) */}
+          <section className="mt-16 pt-12 border-t border-slate-200/80 dark:border-slate-800">
+            <div className="max-w-3xl mb-8">
+              <span className="inline-block px-3 py-1 rounded-full bg-google-red/10 text-google-red text-[11px] font-bold uppercase tracking-wider mb-3">
+                Visual Chronicles
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-3">
+                Inside the GDGoC SATI Visual Archive
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                Every photograph in this gallery documents peer-to-peer engineering culture at Samrat Ashok Technological Institute (SATI), Vidisha—from intense 24-hour hackathon sprints and live debugging workshops to annual chapter milestones.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <article className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                  Hackathons &amp; Solution Sprints
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Team brainstorming sessions, architecture whiteboarding, overnight prototyping, and final stage project pitches judged by faculty advisors and industry mentors.
+                </p>
+              </article>
+
+              <article className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                  Cloud Study Jams &amp; Code Labs
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Interactive classroom hands-on sessions covering Google Cloud Platform skill badges, Generative AI APIs, Kubernetes fundamentals, and modern full-stack development.
+                </p>
+              </article>
+
+              <article className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                  Community Gatherings &amp; Farewell
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Orientation kick-offs welcoming fresh cohorts, cross-campus developer meetups like DevFest, and annual farewell celebrations honoring graduating student organizers.
+                </p>
+              </article>
+            </div>
+          </section>
         </div>
       </div>
 
