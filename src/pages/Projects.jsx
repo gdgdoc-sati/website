@@ -521,50 +521,6 @@ const Projects = () => {
               window.scrollTo({ top: 380, behavior: 'smooth' });
             }}
           />
-
-          {/* Open-Source & Solution Challenge Engineering Pathways */}
-          <section className="mt-16 pt-12 border-t border-slate-200/80 dark:border-slate-800">
-            <div className="max-w-3xl mb-8">
-              <span className="inline-block px-3 py-1 rounded-full bg-google-green/10 text-google-green text-[11px] font-bold uppercase tracking-wider mb-3">
-                Student Engineering Standards
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-3">
-                Building Open-Source Software at GDGoC SATI
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-                Featured chapter projects represent peer-reviewed student initiatives addressing real campus needs, developer tooling, and United Nations Sustainable Development Goals using Google Cloud, Firebase, Gemini AI, and modern web frameworks.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <article className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
-                  1. Problem Discovery &amp; SDG Alignment
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Teams identify tangible civic, healthcare, education, or campus workflow bottlenecks and scope lean Minimum Viable Products built for real end users.
-                </p>
-              </article>
-
-              <article className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
-                  2. Clean Architecture &amp; Open Documentation
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Submitted repositories are reviewed for clear setup instructions, responsive accessibility, modular API design, and maintainable Git commit histories.
-                </p>
-              </article>
-
-              <article className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
-                  3. Live Deployment &amp; Showcase Review
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Projects accepted by the technical leads earn permanent showcase attribution, contributor feedback, and spotlight visibility across chapter events and demos.
-                </p>
-              </article>
-            </div>
-          </section>
         </div>
       </div>
 
@@ -720,7 +676,53 @@ const Projects = () => {
             </button>
           </form>
         </div>
+        
       </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-3">
+      {/* Open-Source & Solution Challenge Engineering Pathways */}
+          <section className="mt-16 pt-12 border-t border-slate-200/80 dark:border-slate-800">
+            <div className="max-w-3xl mb-8">
+              <span className="inline-block px-3 py-1 rounded-full bg-google-green/10 text-google-green text-[11px] font-bold uppercase tracking-wider mb-3">
+                Student Engineering Standards
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-3">
+                Building Open-Source Software at GDGoC SATI
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                Featured chapter projects represent peer-reviewed student initiatives addressing real campus needs, developer tooling, and United Nations Sustainable Development Goals using Google Cloud, Firebase, Gemini AI, and modern web frameworks.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <article className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                  1. Problem Discovery &amp; SDG Alignment
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Teams identify tangible civic, healthcare, education, or campus workflow bottlenecks and scope lean Minimum Viable Products built for real end users.
+                </p>
+              </article>
+
+              <article className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                  2. Clean Architecture &amp; Open Documentation
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Submitted repositories are reviewed for clear setup instructions, responsive accessibility, modular API design, and maintainable Git commit histories.
+                </p>
+              </article>
+
+              <article className="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
+                  3. Live Deployment &amp; Showcase Review
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Projects accepted by the technical leads earn permanent showcase attribution, contributor feedback, and spotlight visibility across chapter events and demos.
+                </p>
+              </article>
+            </div>
+          </section>
+          </div>
 
       {/* Admin Modals */}
       <ItemEditorModal

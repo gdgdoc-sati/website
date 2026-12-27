@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FaLinkedin,
@@ -631,6 +632,7 @@ const DOMAIN_BUTTONS = [
   { key: 'events', label: 'Events', icon: FaCalendarAlt, color: '#34A853' },
   { key: 'management', label: 'Management', icon: FaBullhorn, color: '#FBBC04' },
 ];
+const VALID_DOMAINS = DOMAIN_BUTTONS.map((d) => d.key);
 
 // --- Toggle Button with Domain Indicator Tooltip ---
 const ToggleButton = ({
@@ -698,6 +700,16 @@ const ToggleButton = ({
   </button>
 );
 
+const getDepartmentFromSearch = (search) => {
+  const raw = (search || '').replace(/^\?/, '');
+  if (!raw) return null;
+  const match = raw
+    .split('&')
+    .map((part) => part.split('=')[0]?.toLowerCase())
+    .find((key) => VALID_DOMAINS.includes(key));
+  return match || null;
+};
+
 // --- Main Page Component ---
 const Team = () => {
   usePageSEO({
@@ -706,9 +718,36 @@ const Team = () => {
     path: '/team',
   });
   const { isAdmin } = useAuth();
-  const [activeTeam, setActiveTeam] = useState('technical');
+  const location = useLocation();
+  const navigate = useNavigate();
+  const deptParam = getDepartmentFromSearch(location.search);
+  const initialTeam = deptParam || 'technical';
+  const [activeTeam, setActiveTeamState] = useState(initialTeam);
   const [selectedMember, setSelectedMember] = useState(null);
   const [activeTooltipDomain, setActiveTooltipDomain] = useState(null);
+
+  const setActiveTeam = useCallback((domainKey) => {
+    const nextDomain = VALID_DOMAINS.includes(domainKey) ? domainKey : 'technical';
+    setActiveTeamState(nextDomain);
+    const otherParams = (location.search || '')
+      .replace(/^\?/, '')
+      .split('&')
+      .filter((part) => {
+        if (!part) return false;
+        const key = part.split('=')[0]?.toLowerCase();
+        return !VALID_DOMAINS.includes(key) && key !== 'department';
+      });
+    const nextSearch = `?${[nextDomain, ...otherParams].join('&')}`;
+    navigate({ pathname: location.pathname, search: nextSearch }, { replace: true });
+  }, [navigate, location.pathname, location.search]);
+
+  // Keep activeTeam synced if URL query changes externally
+  useEffect(() => {
+    const param = getDepartmentFromSearch(location.search);
+    if (param && param !== activeTeam) {
+      setActiveTeamState(param);
+    }
+  }, [location.search, activeTeam]);
 
   // Cycling sequential tooltips on inactive domain buttons (2s initial delay, 2s per domain, then next, and so on)
   useEffect(() => {

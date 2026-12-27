@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, memo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, memo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -252,7 +252,47 @@ const AlbumModal = ({
   onSetCoverImage,
 }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
+  const thumbStripRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
   const images = album?.images || [];
+
+  const updateScrollHints = useCallback(() => {
+    const el = thumbStripRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }, []);
+
+  // Lock background scrolling (native + Lenis) while album modal is open
+  useEffect(() => {
+    if (!album) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    if (window.lenis?.stop) {
+      window.lenis.stop();
+    }
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      if (window.lenis?.start) {
+        window.lenis.start();
+      }
+    };
+  }, [album]);
+
+  // Update mobile thumbnail scroll edge indicators
+  useEffect(() => {
+    if (!album) return;
+    const raf = requestAnimationFrame(updateScrollHints);
+    window.addEventListener('resize', updateScrollHints);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', updateScrollHints);
+    };
+  }, [album, images.length, updateScrollHints]);
 
   // Keep index valid when image count changes
   useEffect(() => {
@@ -304,7 +344,7 @@ const AlbumModal = ({
     <AnimatePresence>
       <div
         data-lenis-prevent
-        className="fixed inset-0 z-[260] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 md:p-8 select-none"
+        className="fixed inset-0 z-[260] bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 md:p-8 select-none overscroll-none touch-none"
         onClick={onClose}
       >
         {/* Top Bar */}
@@ -419,7 +459,7 @@ const AlbumModal = ({
           )}
 
           {/* Nav Next / Prev Buttons */}
-          {images.length > 1 && (
+          {/* {images.length > 1 && (
             <>
               <button
                 type="button"
@@ -438,16 +478,38 @@ const AlbumModal = ({
                 <FaChevronRight size={18} />
               </button>
             </>
-          )}
+          )} */}
         </div>
 
         {/* Thumbnail Filmstrip with Reorder Badges */}
         {images.length > 1 && (
           <div
-            data-lenis-prevent
-            className="flex justify-center gap-2 overflow-x-auto py-2 z-20 px-2 max-w-full no-scrollbar"
+            className="relative z-20 w-full max-w-full"
             onClick={(e) => e.stopPropagation()}
           >
+            {/* Mobile-only left edge fade indicator when scrolled right */}
+            {canScrollLeft && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-black/95 via-black/60 to-transparent flex items-center justify-start pl-1 md:hidden z-30"
+              >
+                <span className="w-6 h-6 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-lg">
+                  <FaChevronLeft className="text-white text-[10px]" />
+                </span>
+              </div>
+            )}
+
+            <div
+              ref={thumbStripRef}
+              onScroll={updateScrollHints}
+              data-lenis-prevent
+              className="flex items-center md:justify-center gap-2 overflow-x-auto py-2 w-full md:px-2 max-w-full no-scrollbar scroll-smooth touch-pan-x"
+            >
+              {/* Leading spacer centers the first thumbnail on mobile while allowing full horizontal scroll */}
+              <div
+                className="shrink-0 w-[calc(50%-2.25rem)] sm:w-[calc(50%-2.5rem)] md:hidden"
+                aria-hidden="true"
+              />
             {images.map((img, idx) => (
               <div key={idx} className="relative group/thumb shrink-0">
                 <button
@@ -498,6 +560,24 @@ const AlbumModal = ({
                 )}
               </div>
             ))}
+            {/* Trailing spacer allows the last thumbnail to scroll cleanly into the center on mobile */}
+            <div
+              className="shrink-0 w-[calc(50%-2.25rem)] sm:w-[calc(50%-2.5rem)] md:hidden"
+              aria-hidden="true"
+            />
+            </div>
+
+            {/* Mobile-only right edge fade & chevron hint showing more images to scroll */}
+            {canScrollRight && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-black/95 via-black/70 to-transparent flex items-center justify-end pr-1.5 md:hidden z-30"
+              >
+                <span className="w-6 h-6 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-lg">
+                  <FaChevronRight className="text-white text-[10px]" />
+                </span>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -548,6 +628,58 @@ const Gallery = () => {
       return next;
     }, { replace: true });
   }, [debouncedSearch, setSearchParams]);
+
+const toAlbumSlug = (album) => {
+  if (album?.slug) return album.slug;
+  return String(album?.title || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
+};
+
+  // Sync selectedAlbum with URL query parameter (?album=<name>)
+  useEffect(() => {
+    if (loading) return;
+    const albumParam = searchParams.get('album');
+    if (!albumParam) {
+      setSelectedAlbum(null);
+      return;
+    }
+    const normalized = albumParam.toLowerCase().trim();
+    const matched = albums.find(
+      (a) =>
+        toAlbumSlug(a) === normalized ||
+        a.slug?.toLowerCase() === normalized ||
+        a.title?.toLowerCase().trim() === normalized ||
+        a._id === albumParam
+    );
+    if (matched) {
+      setSelectedAlbum((current) => (current === matched ? current : matched));
+    }
+  }, [searchParams, albums, loading]);
+
+  const handleOpenAlbum = (album) => {
+    setSelectedAlbum(album);
+    const albumKey = toAlbumSlug(album) || album?._id;
+    if (albumKey) {
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.set('album', albumKey);
+        return next;
+      }, { replace: true });
+    }
+  };
+
+  const handleCloseAlbum = () => {
+    setSelectedAlbum(null);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('album');
+      return next;
+    }, { replace: true });
+  };
 
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
@@ -647,11 +779,15 @@ const Gallery = () => {
   };
 
   const handleDeleteAlbum = async () => {
+    const deletingSelected = selectedAlbum?._id && selectedAlbum._id === albumToDelete?._id;
     if (albumToDelete?._id && albumToDelete._id !== 'sample_1') {
       await api.gallery.delete(albumToDelete._id);
       await fetchAlbums();
     } else {
       setAlbums((prev) => prev.filter((a) => a._id !== albumToDelete._id));
+    }
+    if (deletingSelected) {
+      handleCloseAlbum();
     }
   };
 
@@ -869,7 +1005,7 @@ const Gallery = () => {
                   <GalleryListItem
                     key={album._id || idx}
                     album={album}
-                    onClick={(a) => setSelectedAlbum(a)}
+                    onClick={handleOpenAlbum}
                     isAdmin={isAdmin}
                     onEdit={handleOpenEdit}
                     onDelete={handleOpenDelete}
@@ -886,7 +1022,7 @@ const Gallery = () => {
                   <GalleryCard
                     key={album._id || idx}
                     album={album}
-                    onClick={(a) => setSelectedAlbum(a)}
+                    onClick={handleOpenAlbum}
                     isAdmin={isAdmin}
                     onEdit={handleOpenEdit}
                     onDelete={handleOpenDelete}
@@ -965,7 +1101,7 @@ const Gallery = () => {
       {/* Fullscreen Album Viewer & Photo Manager */}
       <AlbumModal
         album={selectedAlbum}
-        onClose={() => setSelectedAlbum(null)}
+        onClose={handleCloseAlbum}
         isAdmin={isAdmin}
         onAddImage={handleAddImage}
         onRemoveImage={handleRemoveImage}

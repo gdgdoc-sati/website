@@ -38,14 +38,14 @@ const About = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
                 {/* Intro Section */}
-                <div className="max-w-4xl mx-auto text-center mb-16">
+                <div className="max-w-6xl mx-auto text-center mb-16">
                     <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-google-blue/10 text-google-blue border border-google-blue/20 text-xs font-bold uppercase tracking-wider mb-4">
                         Est. 1960 · SATI Vidisha
                     </span>
                     <h1 className="text-4xl md:text-5xl font-bold mb-8 dark:text-white">
                         About <span className="text-google-blue">Us</span>
                     </h1>
-                    <div className="prose dark:prose-invert max-w-none text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
+                    <div className="prose dark:prose-invert max-w-none text-lg  text-slate-600 dark:text-slate-300 leading-relaxed ">
                         <p className="mb-6">
                             Established in 1960, <strong className="text-slate-900 dark:text-white">Samrat Ashok Technological Institute (SATI)</strong> is a premier autonomous engineering institution in Vidisha, Madhya Pradesh.
                             <strong className="text-slate-900 dark:text-white"> Google Developer Groups on Campus (GDGoC) SATI</strong> extends this decades-long academic legacy by fostering a student-led culture of peer-to-peer learning, software craftsmanship, and open innovation.
